@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Совершенствование высшего образования и послевузовского обучения</title>
+  <link rel="shortcut icon" href="img/ico.png" type="images/png">
+  <style>
+    :root{
+      --bg:#0f1b2b;
+      --card:#13243a;
+      --text:#eaf0f8;
+      --muted:#b7c3d6;
+      --gold:#d4af37;
+      --shadow:0 8px 22px rgba(0,0,0,.35);
+      --line: rgba(212,175,55,.35);
+    }
+    *{box-sizing:border-box}
+    body{
+      font-family:"Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      margin:0; padding:0;
+      background:url('./img/BG.png') no-repeat center/cover fixed;
+      background-color:var(--bg);
+      color:var(--text);
+    }
+    header{
+      background-color:var(--bg);
+      color:#fff;
+      padding:20px; text-align:center; margin-bottom:20px;
+      border-bottom:1px solid var(--line);
+    }
+    header img{ width:65px; margin-right:10px; vertical-align:middle; }
+    header h1{ display:inline-block; font-size:24px; margin:0; }
+
+    .container{
+      padding:20px; max-width:900px; margin:0 auto;
+      background:var(--card); border-radius:10px; box-shadow:var(--shadow);
+      animation:slideIn 1s ease-in-out;
+      border:1px solid rgba(255,255,255,.06);
+      backdrop-filter: blur(6px);
+    }
+    p{ font-size:18px; color:var(--text); }
+    h2{ color:#fff; margin-top:20px; font-size:25px; position:relative; }
+    h2::after{
+      content:""; display:block; height:3px; width:84px; margin-top:8px;
+      background:linear-gradient(90deg, transparent, var(--gold), transparent);
+      border-radius:999px;
+    }
+
+    .image-container{ text-align:center; margin:20px 0; }
+    .image-container img{
+      max-width:100%; height:auto; border-radius:10px;
+      transition:transform .3s ease, box-shadow .3s ease;
+      box-shadow:0 6px 16px rgba(0,0,0,.35);
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .image-container img:hover{ transform:scale(1.04); box-shadow:0 14px 28px rgba(0,0,0,.45); }
+    .caption{ margin-top:10px; font-size:14px; color:var(--muted); }
+
+    .fade-in{ animation:fadeIn 2s ease-in-out; }
+    @keyframes fadeIn{ from{opacity:0} to{opacity:1} }
+    @keyframes slideIn{ from{ transform:translateY(50px); opacity:0 } to{ transform:translateY(0); opacity:1 } }
+
+    /* ===== Выделение целого предложения (hover-подсказка) ===== */
+    .mark{
+      position:relative;
+      display:inline;
+      padding:0 .2em;
+      border-radius:8px;
+      cursor:help;
+      background:rgba(212,175,55,.08);
+      box-shadow: inset 0 0 0 1px rgba(212,175,55,.22);
+      transition:filter .15s ease, background .15s ease, box-shadow .15s ease;
+    }
+    .mark:hover{
+      filter:brightness(1.08);
+      background:rgba(212,175,55,.12);
+      box-shadow: inset 0 0 0 1px rgba(212,175,55,.35);
+    }
+
+    /* Popover (одно на весь сайт) */
+    .term-popover{
+      position:fixed;
+      z-index:9999;
+      width:min(380px, calc(100vw - 28px));
+      background:rgba(10,18,30,.92);
+      border:1px solid rgba(212,175,55,.45);
+      box-shadow:0 18px 50px rgba(0,0,0,.55);
+      border-radius:12px;
+      padding:12px 12px 10px;
+      backdrop-filter: blur(10px);
+      display:none;
+      transform: translateY(6px);
+      opacity:0;
+      transition:opacity .14s ease, transform .14s ease;
+    }
+    .term-popover.show{
+      display:block;
+      opacity:1;
+      transform: translateY(0);
+    }
+    .term-popover .t-title{
+      font-weight:800;
+      color:#fff;
+      font-size:15px;
+      margin:0 0 6px 0;
+      letter-spacing:.2px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .term-popover .t-badge{
+      font-size:12px;
+      color:var(--gold);
+      border:1px solid rgba(212,175,55,.35);
+      padding:2px 8px;
+      border-radius:999px;
+      background:rgba(212,175,55,.08);
+      white-space:nowrap;
+    }
+    .term-popover .t-desc{
+      margin:0;
+      font-size:14px;
+      line-height:1.35;
+      color:rgba(234,240,248,.92);
+    }
+    .term-popover .t-hint{
+      margin-top:8px;
+      font-size:12px;
+      color:rgba(183,195,214,.9);
+      border-top:1px solid rgba(255,255,255,.08);
+      padding-top:8px;
+    }
+
+    /* ===== Компактный мини-таймлайн ===== */
+    .mini-timeline{
+      margin-top:16px;
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:12px;
+      padding:14px;
+      background:rgba(15,27,43,.35);
+      box-shadow:0 10px 26px rgba(0,0,0,.25);
+    }
+    .mini-timeline .tl-row{
+      display:grid;
+      grid-template-columns: 110px 14px 1fr;
+      gap:12px;
+      align-items:start;
+      padding:8px 0;
+    }
+    .mini-timeline .tl-row + .tl-row{
+      border-top:1px solid rgba(255,255,255,.06);
+    }
+    .mini-timeline .tl-year{
+      font-weight:800;
+      color:#fff;
+      font-size:14px;
+      letter-spacing:.3px;
+      opacity:.95;
+    }
+    .mini-timeline .tl-dot{
+      width:10px; height:10px;
+      border-radius:999px;
+      margin-top:3px;
+      background:var(--gold);
+      box-shadow:0 0 0 4px rgba(212,175,55,.14);
+      position:relative;
+    }
+    .mini-timeline .tl-dot::after{
+      content:"";
+      position:absolute;
+      left:50%;
+      top:12px;
+      transform:translateX(-50%);
+      width:2px;
+      height:calc(100% + 12px);
+      background:linear-gradient(to bottom, rgba(212,175,55,.55), rgba(212,175,55,0));
+      opacity:.7;
+    }
+    .mini-timeline .tl-row:last-child .tl-dot::after{ display:none; }
+    .mini-timeline .tl-text{
+      color:rgba(234,240,248,.92);
+      font-size:14px;
+      line-height:1.35;
+    }
+    .mini-timeline .tl-text strong{ color:#fff; }
+    .mini-timeline .tl-note{
+      margin-top:10px;
+      font-size:12px;
+      color:rgba(183,195,214,.9);
+      border-top:1px solid rgba(255,255,255,.08);
+      padding-top:10px;
+    }
+
+    /* ===== Таблица (для филиалов) ===== */
+    .table-wrap{
+      margin-top:14px;
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:12px;
+      overflow:hidden;
+      background:rgba(15,27,43,.28);
+      box-shadow:0 10px 26px rgba(0,0,0,.22);
+    }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:14px;
+    }
+    thead th{
+      text-align:left;
+      padding:12px 12px;
+      background:rgba(212,175,55,.10);
+      border-bottom:1px solid rgba(255,255,255,.08);
+      color:#fff;
+      font-weight:800;
+    }
+    tbody td{
+      padding:10px 12px;
+      border-bottom:1px solid rgba(255,255,255,.06);
+      color:rgba(234,240,248,.92);
+      vertical-align:top;
+    }
+    tbody tr:last-child td{ border-bottom:none; }
+    .td-muted{ color:rgba(183,195,214,.95); }
+
+    /* ===== Термины (карточки) ===== */
+    .terms{
+      margin-top:14px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+    }
+    .term-card{
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:12px;
+      padding:12px;
+      background:rgba(15,27,43,.28);
+      box-shadow:0 10px 26px rgba(0,0,0,.20);
+    }
+    .term-card h3{
+      margin:0 0 6px 0;
+      font-size:15px;
+      color:#fff;
+    }
+    .term-card p{
+      margin:0;
+      font-size:14px;
+      color:rgba(234,240,248,.92);
+      line-height:1.35;
+    }
+
+    footer{
+      position:relative;
+      padding:14px 14px;
+      background-color:var(--bg);
+      color:#fff;
+      margin-top:20px;
+      border-top:1px solid var(--line);
+    }
+    .footer-inner{
+      max-width:900px;
+      margin:0 auto;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:12px;
+    }
+    .footer-text{
+      text-align:center;
+      font-size:14px;
+      color:rgba(234,240,248,.92);
+    }
+
+    @media (max-width: 740px){
+      p{ font-size:17px; }
+      .mini-timeline .tl-row{ grid-template-columns: 100px 14px 1fr; }
+      .terms{ grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="./img/LOGO.png" alt="Логотип" title="Логотип">
+    <h1>5.2 Совершенствование высшего образования и послевузовского обучения</h1>
+  </header>
+
+  <div class="container">
+
+    <section>
+      <h2>Система высшего образования: первые преобразования (1992)</h2>
+      <p>
+        В первые годы независимости развитие высшего образования стало одним из ключевых направлений государственной политики:
+        стране были нужны специалисты нового уровня — для экономики, управления, науки и международных связей.
+      </p>
+      <p>
+        <span class="mark" data-title="Ключевая дата" data-desc="Февраль 1992 года — важная точка старта реформ высшего образования.">
+          Указом Президента от февраля 1992 года восьми областным педагогическим институтам был придан статус университета.
+        </span>
+      </p>
+      <p>
+        <span class="mark" data-title="Организационные изменения" data-desc="Март 1992 года: создание новых государственных университетов на базе педвузов.">
+          В марте 1992 года на основе областных педагогических институтов были организованы Андижанский, Бухарский, Термезский, Ургенчский и Каршинский государственные университеты.
+        </span>
+        Это расширило сеть вузов и укрепило подготовку кадров в регионах.
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K1.png" alt="Высшее образование: начало реформ" title="Высшее образование: начало реформ">
+        <div class="caption">Начало реформ высшего образования: переход институтов к университетскому статусу</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Новые вузы и поддержка студентов</h2>
+      <p>
+        В стране были организованы десятки новых вузов по современным специальностям:
+        Университет мировой экономики и дипломатии, Навоийский горно-металлургический институт,
+        Военная академия при Министерстве обороны, Академия внутренних дел, Банковско-финансовая академия.
+        Ташкентский государственный техникум электротехники и связи был преобразован в институт.
+      </p>
+      <p>
+        <span class="mark" data-title="Поддержка талантливой молодежи" data-desc="С 1993 года — специальные стипендии для студентов и аспирантов.">
+          В 1993 году для студентов и аспирантов введены специальные стипендии.
+        </span>
+        Для подготовки высококвалифицированных специалистов также открывались и усиливались
+        профильные вузы и институты (аграрные, инженерно-экономические, ирригационные и др.), при этом учитывался опыт развитых зарубежных стран.
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K2.png" alt="Новые направления подготовки" title="Новые направления подготовки">
+        <div class="caption">Расширение вузовской сети и поддержка студентов: новые специальности и стипендии</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Тестирование, контракт и двухуровневая система</h2>
+      <p>
+        Одним из важнейших шагов стало изменение порядка поступления и организации обучения.
+        В 1992 году в 6 вузах страны проведён эксперимент по приёму на основе тестирования,
+        а в 1993 году — в экспериментальном порядке тестирование прошло в 19 из 46 высших образовательных учреждений.
+      </p>
+      <p>
+        <span class="mark" data-title="Ключевая дата" data-desc="1994 год: создан Государственный центр тестирования и введён приём на тестовой основе.">
+          В 1994 году организован Государственный центр тестирования и введён приём в вузы на тестовой основе.
+        </span>
+      </p>
+      <p>
+        <span class="mark" data-title="Экономические механизмы" data-desc="С 1996 года введена контрактно-договорная оплата обучения в вузах.">
+          С 1996 года при получении высшего образования введена контрактно-договорная оплата за обучение.
+        </span>
+      </p>
+      <p>
+        <span class="mark" data-title="Структура образования" data-desc="Закон 1997 года: переход к бакалавриату (4 года) и магистратуре (2 года).">
+          В соответствии с Законом 1997 года «Об образовании» осуществлён переход на двухуровневую систему: 4-летний бакалавриат и 2-летняя магистратура.
+        </span>
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K3.png" alt="Тестирование и реформы" title="Тестирование и реформы">
+        <div class="caption">Поступление и обучение: тестирование, контракт и переход к системе бакалавр–магистр</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Международное сотрудничество и филиалы зарубежных вузов</h2>
+      <p>
+        В результате реформ в Узбекистане открылись филиалы ряда зарубежных университетов.
+        Это усилило международные связи, обмен опытом и подготовку специалистов по востребованным направлениям.
+      </p>
+      <p>
+        <span class="mark" data-title="Запомните" data-desc="Филиалы зарубежных университетов стали важным элементом интеграции образования в мировое пространство.">
+          В Ташкенте действуют филиалы зарубежных университетов, которые готовят кадры по направлениям экономики, техники, ИТ, менеджмента и др.
+        </span>
+      </p>
+
+      <div class="table-wrap" aria-label="Ташкентские филиалы зарубежных университетов">
+        <table>
+          <thead>
+            <tr>
+              <th>Филиал</th>
+              <th>Год</th>
+              <th>Ключевое направление</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Вестминстерский университет</td>
+              <td class="td-muted">2002</td>
+              <td>Экономика и бизнес</td>
+            </tr>
+            <tr>
+              <td>МГУ им. М.В. Ломоносова</td>
+              <td class="td-muted">2006</td>
+              <td>Математика и психология</td>
+            </tr>
+            <tr>
+              <td>РГУ нефти и газа им. И.М. Губкина</td>
+              <td class="td-muted">2007</td>
+              <td>Нефть и газ</td>
+            </tr>
+            <tr>
+              <td>Сингапурский институт развития менеджмента (MDIS)</td>
+              <td class="td-muted">2008</td>
+              <td>Менеджмент</td>
+            </tr>
+            <tr>
+              <td>Туринский политехнический университет</td>
+              <td class="td-muted">2009</td>
+              <td>Техника и технологии</td>
+            </tr>
+            <tr>
+              <td>РЭУ / академия экономики им. Г.В. Плеханова</td>
+              <td class="td-muted">2009</td>
+              <td>Экономика</td>
+            </tr>
+            <tr>
+              <td>Южнокорейский университет Инха</td>
+              <td class="td-muted">2014</td>
+              <td>Информационные технологии</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="image-container fade-in">
+        <img src="./img/K4.png" alt="Филиалы зарубежных университетов" title="Филиалы зарубежных университетов">
+        <div class="caption">Филиалы зарубежных университетов: международные стандарты и обмен опытом</div>
+      </div>
+
+      <p>
+        Важное значение имеет двусторонний обмен опытом: приглашение зарубежных преподавателей,
+        занятия на иностранных языках, стажировки и обучение в зарубежных научных центрах.
+        При этом в вузах Узбекистана обучаются и иностранные студенты из разных стран.
+      </p>
+    </section>
+
+    <section>
+      <h2>Сеть вузов и повышение квалификации кадров</h2>
+      <p>
+        Коренные реформы осуществлялись и в сфере повышения квалификации кадров:
+        в учреждениях народного образования, среднего специального профессионального образования и высшей школы.
+      </p>
+      <p>
+        <span class="mark" data-title="Запомните!" data-desc="По состоянию на 2017 год в Узбекистане было более 80 вузов — цифра часто встречается в заданиях.">
+          На 2017 год в нашей стране функционировало более 80 высших учебных заведений: 19 университетов, 37 институтов, 6 академий, консерватория, высшая школа танца и хореографии, 13 филиалов высших учебных заведений, 6 филиалов зарубежных вузов.
+        </span>
+      </p>
+      <p>
+        <span class="mark" data-title="Кадры" data-desc="Указ 2015 года: 15 ведущих вузов стали базовыми для переподготовки руководящих и педагогических кадров.">
+          В соответствии с Указом Президента 2015 года 15 ведущих учреждений высшего образования стали базовыми для переподготовки учителей и руководящих кадров.
+        </span>
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K5.png" alt="Повышение квалификации" title="Повышение квалификации">
+        <div class="caption">Повышение квалификации и переподготовка кадров: опора на ведущие вузы</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Коренные реформы 2017–2018 и изменения в тестировании</h2>
+      <p>
+        В соответствии с Указом Президента от
+        <span class="mark" data-title="Ключевая дата" data-desc="7 февраля 2017 года — «Стратегия действий», задавшая реформы 2017–2021 в т.ч. в высшем образовании.">
+          7 февраля 2017 года «О Стратегии действий по дальнейшему развитию Республики Узбекистан»
+        </span>
+        была предусмотрена разработка программы коренного совершенствования системы высшего образования в 2017–2021 годах,
+        обновление учебных программ и поэтапное расширение самостоятельности вузов (в т.ч. через платные услуги и поиск дополнительных источников финансирования).
+      </p>
+      <p>
+        В 2017–2018 годах принято около семидесяти нормативных актов, что стало стартом масштабных изменений в системе образования.
+        В 2017 году после более чем 10-летнего перерыва была восстановлена система заочного обучения.
+      </p>
+      <p>
+        <span class="mark" data-title="Прозрачность" data-desc="С 2018–2019 уч. года тестирование проводится не в один день, а в течение 15 дней; результаты — на следующий день.">
+          Начиная с 2018–2019 учебного года процесс тестирования будет проводиться не в один день, а в течение 15 дней, а результаты экзаменов будут объявляться на следующий день.
+        </span>
+      </p>
+      <p>
+        По постановлению от 16 ноября 2017 года уточнён порядок вступительных испытаний.
+        Для направлений, требующих особого таланта (культура, искусство, дизайн, музыка, спорт и др.), приём осуществляется через творческие экзамены.
+        Ряд изменений затронул и высшее медицинское образование: срок обучения по отдельным направлениям был сокращён.
+      </p>
+    </section>
+
+    <section>
+      <h2>Послевузовское образование: PhD и Doctor of Science</h2>
+      <p>
+        До 2012 года послевузовское образование состояло из аспирантуры (3 года) и докторантуры (3 года),
+        в 2012–2017 годах функционировала одноэтапная докторантура.
+        В период 2013–2017 годов докторские диссертации защитили около 360 исследователей,
+        что не обеспечивало потребности вузов и научных учреждений в квалифицированных научных кадрах.
+      </p>
+      <p>
+        <span class="mark" data-title="Ключевая дата" data-desc="С 1 июля 2017 года внедрена двухуровневая система послевузовского образования: PhD и Doctor of Science.">
+          С 1 июля 2017 года внедрена двухуровневая система образования после окончания вуза.
+        </span>
+        Первая ступень — базовая докторантура (PhD), вторая — докторантура (Doctor of Science).
+      </p>
+
+      <div class="terms" aria-label="Пояснение терминов">
+        <div class="term-card">
+          <h3>Бакалавр</h3>
+          <p>Научная степень выпускника первого этапа высшего образования (в системе 4-летнего обучения).</p>
+        </div>
+        <div class="term-card">
+          <h3>Магистр</h3>
+          <p>Степень после бакалавриата, обычно при освоении дополнительной программы и защите научной работы (2 года).</p>
+        </div>
+        <div class="term-card">
+          <h3>PhD (доктор философии)</h3>
+          <p>Научная степень после защиты диссертации на первой ступени послевузовского образования.</p>
+        </div>
+        <div class="term-card">
+          <h3>Doctor of Science (доктор наук)</h3>
+          <p>Более высокая научная степень на второй ступени докторантуры, подтверждающая серьёзный вклад в науку.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Таймлайн</h2>
+
+      <div class="mini-timeline" aria-label="Мини-таймлайн ключевых дат реформ высшего образования">
+        <div class="tl-row">
+          <div class="tl-year">Фев. 1992</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Статус университетов:</strong> 8 областных пединститутов получили университетский статус.</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">Мар. 1992</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Новые вузы:</strong> организованы Андижанский, Бухарский, Термезский, Ургенчский, Каршинский госуниверситеты.</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">1994</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>ГЦТ:</strong> создан Государственный центр тестирования, приём в вузы — на тестовой основе.</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">1996</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Контракт:</strong> введена контрактно-договорная оплата обучения.</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">1997</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Бакалавр–магистр:</strong> переход к двухуровневой системе (4+2).</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">2015</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Переподготовка:</strong> 15 ведущих вузов стали базовыми для повышения квалификации педагогов.</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">07.02.2017</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Стратегия действий:</strong> программа совершенствования высшего образования (2017–2021).</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">01.07.2017</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Докторантура:</strong> введена двухуровневая система PhD / Doctor of Science.</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">2018–2019</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Тестирование:</strong> проводится 15 дней; результаты объявляются на следующий день.</div>
+        </div>
+
+        <div class="tl-note">
+          Выделенные фразы на странице — ключевые факты и даты: держите их «в голове», как пароль от Wi-Fi (иначе придётся заново).
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Popover для выделенных предложений -->
+  <div class="term-popover" id="termPopover" role="dialog" aria-hidden="true">
+    <div class="t-title">
+      <span id="tpTitle">Важно</span>
+      <span class="t-badge" id="tpBadge">Ключевой факт</span>
+    </div>
+    <p class="t-desc" id="tpDesc"></p>
+    <div class="t-hint" id="tpHint">Наведи на выделенное предложение — появится подсказка. На телефоне: тап.</div>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-text">
+        &copy; 2026 Leader IT Совершенствование высшего образования и послевузовского обучения
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function(){
+      const pop = document.getElementById('termPopover');
+      const tpTitle = document.getElementById('tpTitle');
+      const tpDesc  = document.getElementById('tpDesc');
+      const tpBadge = document.getElementById('tpBadge');
+
+      const FIXED_DESC = "Это ключевой факт: запомните формулировку и (если есть) дату — они часто используются в проверочных работах.";
+
+      let hideTimer = null;
+      let lockedByTap = false;
+
+      function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+
+      function placePopoverNear(el){
+        const r = el.getBoundingClientRect();
+        const pad = 10;
+        const desiredX = r.left + Math.min(r.width, 120) + 10;
+        const desiredY = r.top + r.height + 10;
+        pop.style.left = clamp(desiredX, pad, window.innerWidth - pop.offsetWidth - pad) + 'px';
+        pop.style.top  = clamp(desiredY, pad, window.innerHeight - pop.offsetHeight - pad) + 'px';
+      }
+
+      function showFor(el){
+        if (!el) return;
+        tpTitle.textContent = el.getAttribute('data-title') || "Важно";
+        tpBadge.textContent = "Ключевой факт";
+        tpDesc.textContent  = el.getAttribute('data-desc') || FIXED_DESC;
+        pop.style.display = 'block';
+        placePopoverNear(el);
+        pop.classList.add('show');
+        pop.setAttribute('aria-hidden', 'false');
+      }
+
+      function hide(){
+        pop.classList.remove('show');
+        pop.setAttribute('aria-hidden', 'true');
+        setTimeout(() => {
+          if (!pop.classList.contains('show')) pop.style.display = 'none';
+        }, 140);
+      }
+
+      function scheduleHide(){
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(() => {
+          if (!lockedByTap) hide();
+        }, 120);
+      }
+
+      document.querySelectorAll('.mark').forEach(el => {
+        el.addEventListener('mouseenter', () => {
+          lockedByTap = false;
+          clearTimeout(hideTimer);
+          showFor(el);
+        });
+        el.addEventListener('mouseleave', () => scheduleHide());
+      });
+
+      pop.addEventListener('mouseenter', () => clearTimeout(hideTimer));
+      pop.addEventListener('mouseleave', () => scheduleHide());
+
+      document.addEventListener('touchstart', (e) => {
+        const t = e.target.closest && e.target.closest('.mark');
+        if (t){
+          if (pop.classList.contains('show')) {
+            lockedByTap = false;
+            hide();
+          } else {
+            lockedByTap = true;
+            showFor(t);
+          }
+        } else {
+          lockedByTap = false;
+          hide();
+        }
+      }, {passive:true});
+
+      window.addEventListener('scroll', () => { lockedByTap = false; hide(); }, {passive:true});
+      window.addEventListener('resize', () => { lockedByTap = false; hide(); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape'){ lockedByTap = false; hide(); }
+      });
+    })();
+  </script>
+</body>
+</html>
